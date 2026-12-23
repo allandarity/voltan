@@ -1,0 +1,12 @@
+/node_modules/
+
+# Build output
+/dist/
+/storybook-static/
+*.tsbuildinfo
+
+# Test output
+/coverage/
+
+# Vite's local overrides
+*.local

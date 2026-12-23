@@ -1,0 +1,6 @@
+# Maven
+/target/
+
+# JVM crash and heap dumps
+hs_err_pid*.log
+*.hprof

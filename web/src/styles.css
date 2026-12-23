@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-night: #12151c;
+  --color-panel: #1c212b;
+  --color-line: #323a48;
+  --color-chalk: #f1eee7;
+  --color-fog: #a5adbb;
+  --color-marquee: #ffb938;
+  --color-screen: #6fd3a8;
+  --color-alert: #ff8f7d;
+}
+
+body {
+  @apply bg-night text-chalk antialiased;
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-marquee;
+}

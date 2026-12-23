@@ -1,0 +1,21 @@
+# Applies everywhere. Each part ignores its own build output in its own .gitignore.
+
+# Settings and secrets: every machine generates its own with scripts/init-env.sh
+.env
+.env.*
+!.env.example
+
+# Written by scripts/dev.sh
+/logs/
+*.log
+
+# Personal Letterboxd exports, apart from the made-up sample
+*.csv
+!/samples/watchlist.csv
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.iml
+*.swp
+.DS_Store

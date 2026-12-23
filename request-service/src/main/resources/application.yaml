@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: request-service
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+  http:
+    clients:
+      connect-timeout: 2s
+      read-timeout: 30s
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/requests}
+    username: requests
+    password: ${REQUESTS_DB_PASSWORD:}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${VOLTAN_PUBLIC_URL:http://localhost:8080}/auth/realms/voltan
+          jwk-set-uri: ${KEYCLOAK_URL:http://localhost:8081/auth}/realms/voltan/protocol/openid-connect/certs
+          audiences: voltan-api
+          authorities-claim-name: roles
+          authority-prefix: ROLE_
+server:
+  port: 8084
+voltan:
+  library:
+    url: ${LIBRARY_URL:http://localhost:8082}
+  # Requests need a token: there is no sample data for them
+  tmdb:
+    url: https://api.themoviedb.org/3
+    token: ${TMDB_TOKEN:}
+  letterboxd:
+    short-link-url: https://boxd.it

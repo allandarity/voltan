@@ -1,0 +1,74 @@
+{
+  "realm": "voltan",
+  "enabled": true,
+  "displayName": "Voltan",
+  "sslRequired": "external",
+  "registrationAllowed": true,
+  "loginWithEmailAllowed": true,
+  "bruteForceProtected": true,
+  "passwordPolicy": "length(8)",
+  "ssoSessionIdleTimeout": 604800,
+  "ssoSessionMaxLifespan": 2592000,
+  "roles": {
+    "realm": [
+      { "name": "admin", "description": "Can manage the request queue and library syncs" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "voltan-gateway",
+      "name": "Voltan",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${GATEWAY_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["${VOLTAN_PUBLIC_URL}/login/oauth2/code/keycloak"],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${VOLTAN_PUBLIC_URL}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "voltan-api audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "voltan-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "enabled": true,
+      "email": "admin@voltan.invalid",
+      "emailVerified": true,
+      "firstName": "Voltan",
+      "lastName": "Admin",
+      "credentials": [
+        { "type": "password", "value": "${VOLTAN_ADMIN_PASSWORD}", "temporary": false }
+      ],
+      "realmRoles": ["admin", "default-roles-voltan"]
+    }
+  ]
+}

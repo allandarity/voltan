@@ -1,0 +1,9 @@
+# Only the Java sources are needed. Above all, never copy .env into an image.
+*
+!pom.xml
+!gateway
+!library-service
+!request-service
+!watchlist-service
+**/target
+**/src/test

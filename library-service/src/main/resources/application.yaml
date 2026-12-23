@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: library-service
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+  http:
+    clients:
+      connect-timeout: 2s
+      read-timeout: 30s
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/library}
+    username: library
+    password: ${LIBRARY_DB_PASSWORD:}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${VOLTAN_PUBLIC_URL:http://localhost:8080}/auth/realms/voltan
+          jwk-set-uri: ${KEYCLOAK_URL:http://localhost:8081/auth}/realms/voltan/protocol/openid-connect/certs
+          audiences: voltan-api
+          authorities-claim-name: roles
+          authority-prefix: ROLE_
+server:
+  port: 8082
+voltan:
+  library:
+    sync-interval: PT15M
+  # Leave the URL empty to use the built-in sample catalogue
+  jellyfin:
+    url: ${JELLYFIN_URL:}
+    api-key: ${JELLYFIN_API_KEY:}
