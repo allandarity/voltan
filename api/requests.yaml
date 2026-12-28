@@ -68,6 +68,7 @@ paths:
       tags: [requests]
       operationId: withdrawRequest
       summary: Stop asking for a film. The request goes when nobody is left
+      description: Not possible once it is declined, because asking again would then undo that.
       parameters:
         - $ref: '#/components/parameters/TmdbId'
       responses:

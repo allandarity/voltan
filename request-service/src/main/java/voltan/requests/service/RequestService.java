@@ -89,10 +89,16 @@ public class RequestService {
         }
     }
 
-    /** The request goes when nobody is left who wants the film. */
+    /**
+     * The request goes when nobody is left who wants the film. Not once it is declined: asking again would then start
+     * a new request, and undo the admin's decision.
+     */
     public void withdraw(CurrentUser user, int tmdbId) {
         FilmRequest request = requests.findById(tmdbId).filter(found -> found.isSupportedBy(user.id()))
                 .orElseThrow(() -> new RequestNotFoundException(tmdbId));
+        if (request.decision() == Decision.DECLINED) {
+            throw new RequestDeclinedException(request.title());
+        }
         Set<Supporter> others = request.supporters().stream()
                 .filter(supporter -> !supporter.userId().equals(user.id())).collect(Collectors.toSet());
         if (others.isEmpty()) {

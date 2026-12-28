@@ -48,7 +48,7 @@ export function RequestRow({ request, admin }: { request: FilmRequest; admin: bo
             Decline
           </Button>
         )}
-        {request.mine && status !== 'AVAILABLE' && (
+        {request.mine && (status === 'PENDING' || status === 'APPROVED') && (
           <Button disabled={busy} onClick={() => withdraw.mutate(film.tmdbId)}>
             Withdraw
           </Button>

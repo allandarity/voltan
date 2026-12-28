@@ -176,6 +176,15 @@ class RequestApiTest {
     }
 
     @Test
+    void withdrawingAndAskingAgainDoesNotUndoADecline() throws Exception {
+        request(SAM, 949);
+        decide(ADMIN, "DECLINE");
+        mvc.perform(delete("/api/requests/949/mine").with(SAM)).andExpect(status().isConflict());
+        request(SAM, 949).andExpect(status().isConflict());
+        view(SAM).andExpect(jsonPath("$[0].status").value("DECLINED"));
+    }
+
+    @Test
     void aShortWordThatIsNoLinkIsSearchedAsATitle() throws Exception {
         when(films.search(anyString(), any())).thenReturn(List.of(new Film(HEAT, "Heat", "Heat", 1995, null, 7000)));
         mvc.perform(get("/api/requests/lookup").param("link", "Heat").with(SAM))

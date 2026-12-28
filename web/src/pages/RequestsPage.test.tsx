@@ -71,3 +71,12 @@ test('a declined film explains why it cannot be requested again', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Request Stalker' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('asked for before and declined')
 })
+
+test('a declined request cannot be withdrawn', async () => {
+  renderPage(<RequestsPage />, {
+    ...me(false),
+    'GET /api/requests': () => [filmRequest('Stalker', { mine: true, status: 'DECLINED' })],
+  })
+  expect(await screen.findByText('Declined')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Withdraw' })).not.toBeInTheDocument()
+})
