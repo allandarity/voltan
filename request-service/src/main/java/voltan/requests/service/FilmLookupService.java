@@ -1,11 +1,13 @@
 package voltan.requests.service;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import voltan.common.film.Film;
@@ -61,9 +63,9 @@ public class FilmLookupService {
                     .filter(results -> !results.isEmpty())
                     .findFirst().orElse(List.of());
             case FilmReference.ShortLink link -> follow(link.code())
-                    .orElseGet(() -> films.search(link.code(), null));
+                    .orElseGet(() -> searchTitle(link.code()));
             case FilmReference.TitleOrCode word -> findTitleOrCode(word.text());
-            case FilmReference.Title title -> films.search(title.text(), null);
+            case FilmReference.Title title -> searchTitle(title.text());
         };
     }
 
@@ -72,10 +74,22 @@ public class FilmLookupService {
      * boxd.it/Tenet leads to Horrible Bosses 2. Someone who does mean the link can paste all of it.
      */
     private List<Film> findTitleOrCode(String word) {
-        List<Film> titled = films.search(word, null);
-        boolean isTitle = titled.stream()
-                .anyMatch(film -> word.equalsIgnoreCase(film.title()) || word.equalsIgnoreCase(film.originalTitle()));
+        List<Film> titled = searchTitle(word);
+        boolean isTitle = !titled.isEmpty() && isCalled(word, titled.getFirst());
         return isTitle ? titled : follow(word).orElse(titled);
+    }
+
+    /** Films with exactly this title first, best known before others. TMDB puts Sex Drive before Drive. */
+    private List<Film> searchTitle(String title) {
+        Map<Boolean, List<Film>> found = films.search(title, null).stream()
+                .collect(Collectors.partitioningBy(film -> isCalled(title, film)));
+        return Stream.concat(
+                found.get(true).stream().sorted(Comparator.comparingInt(Film::votes).reversed()),
+                found.get(false).stream()).toList();
+    }
+
+    private static boolean isCalled(String title, Film film) {
+        return title.equalsIgnoreCase(film.title()) || title.equalsIgnoreCase(film.originalTitle());
     }
 
     /** Empty when the link leads to something that is not a film. */

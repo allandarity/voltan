@@ -259,6 +259,14 @@ class RequestApiTest {
     }
 
     @Test
+    void filmsWithExactlyThatTitleComeFirst() throws Exception {
+        when(films.search("Drive", null)).thenReturn(List.of(new Film(1, "Sex Drive", null, 2008, null, 1000),
+                new Film(2, "Drive", null, 1997, null, 200), new Film(3, "Drive", null, 2011, null, 13000)));
+        mvc.perform(get("/api/requests/lookup").param("link", "Drive").with(SAM))
+                .andExpect(jsonPath("$[*].film.tmdbId", contains(3, 2, 1)));
+    }
+
+    @Test
     void aBareCodeStillWorks() throws Exception {
         when(films.search("dGNE", null)).thenReturn(List.of(new Film(1, "Something dGNE", null, 2000, null, 1)));
         when(shortLinks.findTarget("dGNE")).thenReturn(Optional.of("https://letterboxd.com/film/heat-1995/"));
