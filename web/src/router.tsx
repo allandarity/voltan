@@ -54,7 +54,9 @@ const libraryRoute = createRoute({ getParentRoute: () => rootRoute, path: '/libr
 
 const requestsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/requests', component: RequestsPage })
 
-export const router = createRouter({ routeTree: rootRoute.addChildren([watchlistRoute, libraryRoute, requestsRoute]) })
+export const routeTree = rootRoute.addChildren([watchlistRoute, libraryRoute, requestsRoute])
+
+export const router = createRouter({ routeTree })
 
 declare module '@tanstack/react-router' {
   interface Register {

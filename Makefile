@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help up down restart dev status logs test test-java test-web build storybook sync-url reset \
+.PHONY: help up down restart dev status logs test test-java test-web coverage api-types build storybook sync-url reset \
         server-up server-down server-status server-logs server-boot
 
 # Use the project's Java when SDKMAN has it, otherwise whatever is on the PATH
@@ -45,11 +45,26 @@ test-java: ## Run the Java tests
 	mvn -q -T 4 test
 	@echo "Java tests passed"
 
-test-web: web/node_modules ## Type check and test the frontend
+test-web: web/node_modules api-types ## Type check and test the frontend
 	npm --prefix web run typecheck
 	npm --prefix web test
 
-build: web/node_modules ## Build the jars and the frontend
+coverage: web/node_modules ## Run all tests and say where to find the coverage reports
+	@$(MAKE) --no-print-directory -j2 --output-sync=target test-java coverage-web
+	@ls */target/site/jacoco/index.html web/coverage/index.html
+
+.PHONY: coverage-web
+coverage-web:
+	npm --prefix web run coverage
+
+API_TYPES := $(patsubst api/%.yaml,web/src/api/generated/%.d.ts,$(wildcard api/*.yaml))
+api-types: $(API_TYPES) ## Generate the frontend's types from the contracts in api/
+
+# Through npx rather than package.json: it needs an older TypeScript than the app uses
+web/src/api/generated/%.d.ts: api/%.yaml
+	npx --yes -p typescript@5.9.3 -p openapi-typescript@7.13.0 -- openapi-typescript $< -o $@
+
+build: web/node_modules api-types ## Build the jars and the frontend
 	mvn -q -T 4 -DskipTests package
 	npm --prefix web run build
 

@@ -81,6 +81,7 @@ Every API starts as an OpenAPI contract in `api/`. The build generates from it:
 
 - the interface each controller implements, and the request and response classes
 - the client that `watchlist-service` and `request-service` use to ask `library-service`
+- the frontend's types, with `make api-types`, which are committed
 
 So to change an API, change its contract first. The code then stops compiling wherever it no longer fits.
 
@@ -112,5 +113,6 @@ To add another:
 
 ```sh
 make test        # everything; the database tests start Postgres in Podman
+make coverage    # the same, with coverage reports
 make storybook   # browse the components
 ```

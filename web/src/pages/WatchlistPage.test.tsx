@@ -78,3 +78,27 @@ test('a missing film can be requested from the watchlist', async () => {
   expect(await screen.findByText('Waiting for approval')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Request Alien' })).not.toBeInTheDocument()
 })
+
+test('a bad file is explained, and the list stays', async () => {
+  open({
+    'GET /api/watchlist': () => [entry('Alien', 'AVAILABLE')],
+    'POST /api/watchlist/import': () =>
+      Response.json({ detail: 'There are no films in this file.' }, { status: 400 }),
+  })
+  await screen.findByRole('link', { name: 'Alien' })
+  await userEvent.upload(screen.getByLabelText('Watchlist CSV'), new File(['x'], 'x.csv', { type: 'text/csv' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('There are no films in this file.')
+  expect(screen.getByRole('link', { name: 'Alien' })).toBeInTheDocument()
+})
+
+test('films that could not be looked up are mentioned after an upload', async () => {
+  open({
+    'GET /api/watchlist': () => [entry('Alien', 'UNMATCHED')],
+    'POST /api/watchlist/import': () => ({ films: 2, added: 2, removed: 0, unmatched: 1, lookupsFailed: 1 }),
+  })
+  await screen.findByRole('link', { name: 'Alien' })
+  await userEvent.upload(screen.getByLabelText('Watchlist CSV'), new File(['x'], 'x.csv', { type: 'text/csv' }))
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    '2 films on your watchlist, 2 added, 0 removed, 1 to match by hand. 1 could not be looked up',
+  )
+})

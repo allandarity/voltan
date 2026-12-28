@@ -1,76 +1,21 @@
-export type Availability = 'AVAILABLE' | 'MISSING' | 'UNMATCHED' | 'UNKNOWN'
+// Names for the types generated from the contracts in api/. To change one, change the contract and run make api-types.
+import type { components as Gateway } from './generated/gateway'
+import type { components as Library } from './generated/library'
+import type { components as Requests } from './generated/requests'
+import type { components as Watchlist } from './generated/watchlist'
 
-export interface Entry {
-  film: {
-    id: string
-    letterboxdUri: string
-    title: string
-    year: number | null
-    addedOn: string | null
-    tmdbId: number | null
-    posterPath: string | null
-  }
-  availability: Availability
-}
+export type Me = Gateway['schemas']['MeResponse']
 
-export interface Film {
-  tmdbId: number
-  title: string
-  originalTitle: string | null
-  year: number | null
-  posterPath: string | null
-}
+export type Movie = Library['schemas']['MovieResponse']
+export type LibraryStatus = Library['schemas']['SyncResponse']
 
-export type RequestStatus = 'PENDING' | 'APPROVED' | 'DECLINED' | 'AVAILABLE'
+export type Availability = Watchlist['schemas']['Availability']
+export type Entry = Watchlist['schemas']['WatchlistEntryResponse']
+export type Film = Watchlist['schemas']['FilmResponse']
+export type ImportResult = Watchlist['schemas']['ImportResponse']
 
-export interface RequestFilm {
-  tmdbId: number
-  title: string
-  year: number | null
-  posterPath: string | null
-}
-
-export interface FilmRequest {
-  film: RequestFilm
-  status: RequestStatus
-  requestedAt: string
-  mine: boolean
-  supporterCount: number
-  /** Only sent to admins. */
-  supporters: string[] | null
-}
-
-/** Status is null when the film can be requested. */
-export interface Candidate {
-  film: RequestFilm
-  status: RequestStatus | null
-}
-
-export type RequestOutcome = 'REQUESTED' | 'JOINED' | 'ALREADY_AVAILABLE'
-
-export interface Movie {
-  jellyfinId: string
-  title: string
-  year: number | null
-  tmdbId: number | null
-}
-
-export interface ImportResult {
-  films: number
-  added: number
-  removed: number
-  unmatched: number
-  lookupsFailed: number
-}
-
-export interface LibraryStatus {
-  source: string
-  movieCount: number
-  finishedAt: string
-}
-
-export interface Me {
-  username: string
-  name: string
-  admin: boolean
-}
+export type RequestStatus = Requests['schemas']['RequestStatus']
+export type RequestOutcome = Requests['schemas']['RequestOutcome']
+export type Verdict = Requests['schemas']['Verdict']
+export type FilmRequest = Requests['schemas']['FilmRequestResponse']
+export type Candidate = Requests['schemas']['CandidateResponse']

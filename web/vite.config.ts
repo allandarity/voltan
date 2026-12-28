@@ -12,5 +12,13 @@ export default defineConfig({
     strictPort: true,
     hmr: { host: '127.0.0.1', clientPort: 5173 },
   },
-  test: { environment: 'jsdom', setupFiles: './src/test-setup.ts' },
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/test-setup.ts',
+    coverage: {
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.stories.tsx', 'src/**/*.d.ts', 'src/test-*', 'src/fixtures.ts', 'src/main.tsx'],
+      reporter: ['text', 'html'],
+    },
+  },
 })

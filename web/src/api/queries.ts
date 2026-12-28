@@ -10,6 +10,7 @@ import type {
   Me,
   Movie,
   RequestOutcome,
+  Verdict,
 } from './types'
 
 export const meQuery = queryOptions({
@@ -96,6 +97,6 @@ export const useWithdrawRequest = () =>
   useRequestChange((tmdbId: number) => sendJson('DELETE', `/api/requests/${tmdbId}/mine`))
 
 export const useDecideRequest = () =>
-  useRequestChange(({ tmdbId, verdict }: { tmdbId: number; verdict: 'APPROVE' | 'DECLINE' }) =>
+  useRequestChange(({ tmdbId, verdict }: { tmdbId: number; verdict: Verdict }) =>
     sendJson('PUT', `/api/requests/${tmdbId}/decision`, { verdict }),
   )

@@ -57,3 +57,17 @@ test('people can withdraw their own request', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Withdraw' }))
   await waitFor(() => expect(screen.getByText(/Nothing has been requested/)).toBeInTheDocument())
 })
+
+test('a declined film explains why it cannot be requested again', async () => {
+  renderPage(<RequestsPage />, {
+    ...me(false),
+    'GET /api/requests': () => [],
+    'GET /api/requests/lookup?link=stalker': () => [{ film: filmRequest('Stalker').film, status: null }],
+    'POST /api/requests': () =>
+      Response.json({ detail: 'Stalker was asked for before and declined.' }, { status: 409 }),
+  })
+  await userEvent.type(screen.getByLabelText(/Letterboxd link/), 'stalker')
+  await userEvent.click(screen.getByRole('button', { name: 'Find film' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Request Stalker' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('asked for before and declined')
+})

@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { getJson, sendJson, session } from './client'
+import { getJson, sendJson, session, signOut } from './client'
 
 function respond(status: number, body: unknown) {
   const fetch = vi.fn(async (_path: string, _init?: RequestInit) => Response.json(body, { status }))
@@ -29,4 +29,17 @@ test('an ended session goes back to sign in', async () => {
 test('errors use the explanation from the server', async () => {
   respond(400, { detail: 'There are no films in this file.' })
   await expect(getJson('/api/x')).rejects.toThrow('There are no films in this file.')
+})
+
+test('an error without an explanation still says something', async () => {
+  vi.stubGlobal('fetch', async () => new Response('<html>', { status: 500 }))
+  await expect(getJson('/api/x')).rejects.toThrow('Something went wrong')
+})
+
+test('signing out continues at the address from the server', async () => {
+  const assign = vi.fn()
+  vi.stubGlobal('window', { location: { assign } })
+  vi.stubGlobal('fetch', async () => new Response('http://localhost/auth/logout'))
+  await signOut()
+  expect(assign).toHaveBeenCalledWith('http://localhost/auth/logout')
 })
