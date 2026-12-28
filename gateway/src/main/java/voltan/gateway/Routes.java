@@ -25,34 +25,18 @@ class Routes {
 
     private static final Logger log = LoggerFactory.getLogger(Routes.class);
 
+    /** One for each service in the configuration, so a new service only has to be listed there. */
     @Bean
     @Order(1)
-    RouterFunction<ServerResponse> library(GatewayProperties properties) {
-        return route("library")
-                .route(path("/api/library/**"), http())
-                .before(uri(properties.libraryUrl()))
-                .filter(userToken())
-                .build();
-    }
-
-    @Bean
-    @Order(2)
-    RouterFunction<ServerResponse> watchlist(GatewayProperties properties) {
-        return route("watchlist")
-                .route(path("/api/watchlist/**"), http())
-                .before(uri(properties.watchlistUrl()))
-                .filter(userToken())
-                .build();
-    }
-
-    @Bean
-    @Order(3)
-    RouterFunction<ServerResponse> requests(GatewayProperties properties) {
-        return route("requests")
-                .route(path("/api/requests/**"), http())
-                .before(uri(properties.requestsUrl()))
-                .filter(userToken())
-                .build();
+    RouterFunction<ServerResponse> services(GatewayProperties properties) {
+        return properties.services().entrySet().stream()
+                .map(service -> route(service.getKey())
+                        .route(path(service.getValue().path()), http())
+                        .before(uri(service.getValue().url()))
+                        .filter(userToken())
+                        .build())
+                .reduce(RouterFunction::and)
+                .orElseThrow(() -> new IllegalStateException("No services are configured under voltan.services"));
     }
 
     /**
@@ -62,7 +46,7 @@ class Routes {
      * and browsers on the home network then drop them, which breaks login.
      */
     @Bean
-    @Order(4)
+    @Order(2)
     RouterFunction<ServerResponse> keycloak(GatewayProperties properties) {
         return route("keycloak")
                 .route(path("/auth/realms/voltan/**").or(path("/auth/resources/**")), http())

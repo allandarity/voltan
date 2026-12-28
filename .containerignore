@@ -1,6 +1,8 @@
-# Only the Java sources are needed. Above all, never copy .env into an image.
+# Only the Java sources and the API contracts are needed. Above all, never copy .env into an image.
 *
 !pom.xml
+!api
+!common
 !gateway
 !library-service
 !request-service

@@ -75,17 +75,38 @@ approves or declines it, and it shows as available once the library has the film
 
 Letterboxd pages are never opened: the film is named in the link itself. Short links are only asked where they point.
 
+### The APIs
+
+Every API starts as an OpenAPI contract in `api/`. The build generates from it:
+
+- the interface each controller implements, and the request and response classes
+- the client that `watchlist-service` and `request-service` use to ask `library-service`
+
+So to change an API, change its contract first. The code then stops compiling wherever it no longer fits.
+
 ### Inside the services
 
-`library-service`, `watchlist-service` and `request-service` have the same layers, and `ArchitectureTest` fails the build when one reaches
-the wrong way:
+`library-service`, `watchlist-service` and `request-service` have the same layers. `ArchitectureTest` fails the build when one
+reaches the wrong way, when a controller does not implement its contract, or when a repository is not Spring Data:
 
-| Package | Holds | May use |
-|---|---|---|
-| `domain` | The rules, in plain Java, and interfaces for what they need | nothing else |
-| `application` | One class per thing a person can do | `domain` |
-| `infrastructure` | Postgres, TMDB, Jellyfin, CSV files | `application`, `domain` |
-| `api` | HTTP requests, responses and errors | `application`, `domain` |
+| Package | Holds |
+|---|---|
+| `controller` | Implements the contract, and turns exceptions into answers |
+| `service` | The rules. Takes entities from repositories and returns responses |
+| `repository` | Spring Data interfaces |
+| `entity` | One record per table |
+| `client`, `parser` | Jellyfin, boxd.it links, CSV files |
+| `api`, `dto` | Generated from the contract, so not in the repository |
+
+`common` holds what they share: security, the TMDB client and the library client.
+
+To add another:
+
+| What | Where |
+|---|---|
+| Media server | Implement `MediaServerClient`, choose it in `MediaServerConfig` |
+| Watchlist format | Implement `WatchlistFileParser` |
+| Service behind the gateway | List it under `voltan.services` in the gateway's `application.yaml` |
 
 ## Tests
 

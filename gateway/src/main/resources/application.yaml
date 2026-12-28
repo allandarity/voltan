@@ -17,7 +17,14 @@ voltan:
   public-url: ${VOLTAN_PUBLIC_URL:http://localhost:8080}
   keycloak-url: ${KEYCLOAK_URL:http://localhost:8081/auth}
   client-secret: ${GATEWAY_CLIENT_SECRET}
-  library-url: ${LIBRARY_URL:http://localhost:8082}
-  watchlist-url: ${WATCHLIST_URL:http://localhost:8083}
-  requests-url: ${REQUESTS_URL:http://localhost:8084}
   web-url: ${WEB_URL:http://localhost:5173}
+  services:
+    library:
+      path: /api/library/**
+      url: ${LIBRARY_URL:http://localhost:8082}
+    watchlist:
+      path: /api/watchlist/**
+      url: ${WATCHLIST_URL:http://localhost:8083}
+    requests:
+      path: /api/requests/**
+      url: ${REQUESTS_URL:http://localhost:8084}

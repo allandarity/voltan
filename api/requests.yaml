@@ -1,0 +1,180 @@
+openapi: 3.0.3
+info:
+  title: Voltan requests
+  version: 1.0.0
+  description: Films people would like added. There is one request per film, which others join.
+tags:
+  - name: requests
+security:
+  - accessToken: []
+paths:
+  /api/requests:
+    get:
+      tags: [requests]
+      operationId: listRequests
+      summary: The queue, undecided requests first and the longest waiting before others
+      responses:
+        '200':
+          description: The requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/FilmRequestResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [requests]
+      operationId: requestFilm
+      summary: Ask for a film, or join the people who already did
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewRequest' }
+      responses:
+        '200':
+          description: What happened
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NewRequestResponse' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+  /api/requests/lookup:
+    get:
+      tags: [requests]
+      operationId: lookUpFilm
+      summary: The films a link or title could mean, to confirm one before requesting it
+      parameters:
+        - name: link
+          in: query
+          required: true
+          description: A Letterboxd link, a boxd.it link or its code, or a title
+          schema: { type: string, maxLength: 300, pattern: '^.*\S.*$' }
+      responses:
+        '200':
+          description: The candidates
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CandidateResponse' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '502': { $ref: '#/components/responses/Problem' }
+  /api/requests/{tmdbId}/mine:
+    delete:
+      tags: [requests]
+      operationId: withdrawRequest
+      summary: Stop asking for a film. The request goes when nobody is left
+      parameters:
+        - $ref: '#/components/parameters/TmdbId'
+      responses:
+        '204': { description: Withdrawn }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/requests/{tmdbId}/decision:
+    put:
+      tags: [requests]
+      operationId: decideRequest
+      summary: Approve or decline a request, or change an earlier decision. Admins only
+      parameters:
+        - $ref: '#/components/parameters/TmdbId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DecisionRequest' }
+      responses:
+        '204': { description: Decided }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    accessToken: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    TmdbId:
+      name: tmdbId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  responses:
+    Unauthorized: { description: No valid access token }
+    Forbidden: { description: Only admins may do this }
+    Problem:
+      description: What went wrong, in words that can be shown to people
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    RequestStatus:
+      type: string
+      description: The admin's decision, until the library has the film
+      enum: [PENDING, APPROVED, DECLINED, AVAILABLE]
+    RequestOutcome:
+      type: string
+      enum: [REQUESTED, JOINED, ALREADY_AVAILABLE]
+    Verdict:
+      type: string
+      enum: [APPROVE, DECLINE]
+    RequestedFilmResponse:
+      type: object
+      required: [tmdbId, title, year, posterPath]
+      properties:
+        tmdbId: { type: integer }
+        title: { type: string }
+        year: { type: integer, nullable: true }
+        posterPath: { type: string, nullable: true }
+    FilmRequestResponse:
+      type: object
+      required: [film, status, requestedAt, mine, supporterCount, supporters]
+      properties:
+        film: { $ref: '#/components/schemas/RequestedFilmResponse' }
+        status: { $ref: '#/components/schemas/RequestStatus' }
+        requestedAt: { type: string, format: date-time }
+        mine: { type: boolean, description: Whether you are one of the people asking }
+        supporterCount: { type: integer }
+        supporters:
+          type: array
+          nullable: true
+          description: Names, only for admins. Null for everyone else
+          items: { type: string }
+    CandidateResponse:
+      type: object
+      required: [film, status]
+      properties:
+        film: { $ref: '#/components/schemas/RequestedFilmResponse' }
+        status:
+          nullable: true
+          description: Null when the film can be requested
+          allOf:
+            - $ref: '#/components/schemas/RequestStatus'
+    NewRequest:
+      type: object
+      required: [tmdbId]
+      properties:
+        tmdbId: { type: integer, minimum: 1 }
+    NewRequestResponse:
+      type: object
+      required: [outcome]
+      properties:
+        outcome: { $ref: '#/components/schemas/RequestOutcome' }
+    DecisionRequest:
+      type: object
+      required: [verdict]
+      properties:
+        verdict: { $ref: '#/components/schemas/Verdict' }
+    Problem:
+      type: object
+      description: RFC 9457 problem details
+      properties:
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }

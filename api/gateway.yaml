@@ -1,0 +1,33 @@
+openapi: 3.0.3
+info:
+  title: Voltan gateway
+  version: 1.0.0
+  description: The only address browsers use. It answers this itself and passes the other APIs on to their services.
+tags:
+  - name: me
+security:
+  - session: []
+paths:
+  /api/me:
+    get:
+      tags: [me]
+      operationId: getMe
+      summary: Who is signed in
+      responses:
+        '200':
+          description: The signed-in person
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MeResponse' }
+        '401': { description: Nobody is signed in }
+components:
+  securitySchemes:
+    session: { type: apiKey, in: cookie, name: VOLTAN_SESSION }
+  schemas:
+    MeResponse:
+      type: object
+      required: [username, name, admin]
+      properties:
+        username: { type: string }
+        name: { type: string }
+        admin: { type: boolean }

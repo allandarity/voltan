@@ -1,0 +1,124 @@
+openapi: 3.0.3
+info:
+  title: Voltan library
+  version: 1.0.0
+  description: Which films the household has. A copy of the media server's catalogue, so it answers while that is down.
+tags:
+  - name: library
+security:
+  - accessToken: []
+paths:
+  /api/library/movies:
+    get:
+      tags: [library]
+      operationId: listMovies
+      summary: Every film in the library, by title
+      responses:
+        '200':
+          description: The films
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/MovieResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/library/status:
+    get:
+      tags: [library]
+      operationId: getStatus
+      summary: When the library was last read from the media server
+      responses:
+        '200':
+          description: The last successful sync
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SyncResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/library/availability:
+    post:
+      tags: [library]
+      operationId: checkAvailability
+      summary: Which of these films the library has
+      description: A POST because a long watchlist would not fit in a query string.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AvailabilityRequest' }
+      responses:
+        '200':
+          description: The films that are available
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AvailabilityResponse' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/library/sync:
+    post:
+      tags: [library]
+      operationId: syncLibrary
+      summary: Read the media server now. Admins only
+      responses:
+        '200':
+          description: The finished sync
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SyncResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '502': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    accessToken: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Unauthorized: { description: No valid access token }
+    Forbidden: { description: Only admins may do this }
+    Problem:
+      description: What went wrong, in words that can be shown to people
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    MovieResponse:
+      type: object
+      required: [jellyfinId, title, year, tmdbId, imdbId]
+      properties:
+        jellyfinId: { type: string }
+        title: { type: string }
+        year: { type: integer, nullable: true }
+        tmdbId:
+          type: integer
+          nullable: true
+          description: Null when the media server has not identified the film, so nothing can be matched to it
+        imdbId: { type: string, nullable: true }
+    SyncResponse:
+      type: object
+      required: [source, movieCount, finishedAt]
+      properties:
+        source: { type: string, description: 'Which server was read, or "sample" when none is configured' }
+        movieCount: { type: integer }
+        finishedAt: { type: string, format: date-time }
+    AvailabilityRequest:
+      type: object
+      required: [tmdbIds]
+      properties:
+        tmdbIds:
+          type: array
+          maxItems: 20000
+          items: { type: integer, minimum: 1 }
+    AvailabilityResponse:
+      type: object
+      required: [availableTmdbIds]
+      properties:
+        availableTmdbIds:
+          type: array
+          items: { type: integer }
+    Problem:
+      type: object
+      description: RFC 9457 problem details
+      properties:
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }

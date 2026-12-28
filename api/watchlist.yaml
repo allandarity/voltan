@@ -1,0 +1,158 @@
+openapi: 3.0.3
+info:
+  title: Voltan watchlist
+  version: 1.0.0
+  description: A person's Letterboxd watchlist, combined with what the library has. Everyone only sees their own.
+tags:
+  - name: watchlist
+security:
+  - accessToken: []
+paths:
+  /api/watchlist:
+    get:
+      tags: [watchlist]
+      operationId: getWatchlist
+      summary: Your watchlist, newest first
+      responses:
+        '200':
+          description: The films on it, empty when nothing was uploaded yet
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/WatchlistEntryResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/watchlist/import:
+    post:
+      tags: [watchlist]
+      operationId: importWatchlist
+      summary: Replace your watchlist with a newer export
+      description: Films that stay on the list keep their match, including one chosen by hand.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary, description: The watchlist.csv from a Letterboxd export }
+      responses:
+        '200':
+          description: What changed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportResponse' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/watchlist/films:
+    get:
+      tags: [watchlist]
+      operationId: searchFilms
+      summary: Films with this title, to match one by hand
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema: { type: string, pattern: '^.*\S.*$' }
+      responses:
+        '200':
+          description: The candidates
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/FilmResponse' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '502': { $ref: '#/components/responses/Problem' }
+  /api/watchlist/{id}/match:
+    put:
+      tags: [watchlist]
+      operationId: matchFilm
+      summary: Say which film an entry is
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MatchRequest' }
+      responses:
+        '204': { description: Matched }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    accessToken: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Unauthorized: { description: No valid access token }
+    Problem:
+      description: What went wrong, in words that can be shown to people
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Availability:
+      type: string
+      description: >-
+        UNMATCHED means we do not know which film it is yet. UNKNOWN means the library could not be asked, which is not
+        the same as the film being missing.
+      enum: [AVAILABLE, MISSING, UNMATCHED, UNKNOWN]
+    WatchlistEntryResponse:
+      type: object
+      required: [film, availability]
+      properties:
+        film: { $ref: '#/components/schemas/WatchlistFilmResponse' }
+        availability: { $ref: '#/components/schemas/Availability' }
+    WatchlistFilmResponse:
+      type: object
+      required: [id, letterboxdUri, title, year, addedOn, tmdbId, posterPath]
+      properties:
+        id: { type: string, format: uuid }
+        letterboxdUri: { type: string }
+        title: { type: string }
+        year: { type: integer, nullable: true }
+        addedOn: { type: string, format: date, nullable: true }
+        tmdbId: { type: integer, nullable: true }
+        posterPath: { type: string, nullable: true }
+    ImportResponse:
+      type: object
+      required: [films, added, removed, unmatched, lookupsFailed]
+      properties:
+        films: { type: integer }
+        added: { type: integer }
+        removed: { type: integer }
+        unmatched: { type: integer }
+        lookupsFailed:
+          type: integer
+          description: Films left unmatched because TMDB could not be reached. Uploading again retries them
+    FilmResponse:
+      type: object
+      required: [tmdbId, title, originalTitle, year, posterPath]
+      properties:
+        tmdbId: { type: integer }
+        title: { type: string }
+        originalTitle: { type: string, nullable: true }
+        year: { type: integer, nullable: true }
+        posterPath: { type: string, nullable: true }
+    MatchRequest:
+      type: object
+      required: [tmdbId]
+      properties:
+        tmdbId: { type: integer, minimum: 1 }
+    Problem:
+      type: object
+      description: RFC 9457 problem details
+      properties:
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }

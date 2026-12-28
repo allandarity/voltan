@@ -29,7 +29,7 @@ server:
 voltan:
   library:
     url: ${LIBRARY_URL:http://localhost:8082}
-  # Requests need a token: there is no sample data for them
+  # Leave the token empty to use the built-in sample films
   tmdb:
     url: https://api.themoviedb.org/3
     token: ${TMDB_TOKEN:}
