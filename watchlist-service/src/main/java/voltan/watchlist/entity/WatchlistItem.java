@@ -11,7 +11,7 @@ import voltan.watchlist.parser.ListedFilm;
 /**
  * A film on someone's watchlist.
  *
- * @param id            filled in by the database
+ * @param id            null until it is first saved
  * @param letterboxdUri the only thing in an export that identifies a film from one upload to the next
  * @param tmdbId        null until we know which film it is, found automatically or chosen by hand
  */
@@ -22,6 +22,10 @@ public record WatchlistItem(@Id @Nullable UUID id, String ownerId, String letter
 
     public static WatchlistItem of(String ownerId, ListedFilm film) {
         return new WatchlistItem(null, ownerId, film.letterboxdUri(), film.title(), film.year(), film.addedOn(), null, null);
+    }
+
+    public WatchlistItem withId(UUID id) {
+        return new WatchlistItem(id, ownerId, letterboxdUri, title, year, addedOn, tmdbId, posterPath);
     }
 
     /** Takes over changed details from a newer export, but stays the same item with the same match. */
