@@ -60,18 +60,29 @@ public class FilmLookupService {
                     .map(search -> films.search(search.title(), search.year()))
                     .filter(results -> !results.isEmpty())
                     .findFirst().orElse(List.of());
-            // A short word can be a code or a title. When it is no code, it was a title.
-            case FilmReference.ShortLink link -> follow(link).map(this::find)
+            case FilmReference.ShortLink link -> follow(link.code())
                     .orElseGet(() -> films.search(link.code(), null));
+            case FilmReference.TitleOrCode word -> findTitleOrCode(word.text());
             case FilmReference.Title title -> films.search(title.text(), null);
         };
     }
 
+    /**
+     * Films with exactly this title come first, because many titles are also the code of an unrelated link:
+     * boxd.it/Tenet leads to Horrible Bosses 2. Someone who does mean the link can paste all of it.
+     */
+    private List<Film> findTitleOrCode(String word) {
+        List<Film> titled = films.search(word, null);
+        boolean isTitle = titled.stream()
+                .anyMatch(film -> word.equalsIgnoreCase(film.title()) || word.equalsIgnoreCase(film.originalTitle()));
+        return isTitle ? titled : follow(word).orElse(titled);
+    }
+
     /** Empty when the link leads to something that is not a film. */
-    private Optional<FilmReference> follow(FilmReference.ShortLink link) {
+    private Optional<List<Film>> follow(String code) {
         try {
-            return shortLinks.findTarget(link.code()).map(FilmReference::parse)
-                    .filter(FilmReference.Page.class::isInstance);
+            return shortLinks.findTarget(code).map(FilmReference::parse)
+                    .filter(FilmReference.Page.class::isInstance).map(this::find);
         } catch (UnrecognisedLinkException e) {
             return Optional.empty();
         }

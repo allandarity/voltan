@@ -249,4 +249,20 @@ class RequestApiTest {
         decide(ADMIN, "APPROVE").andExpect(status().isNotFound());
         decide(ADMIN, "MAYBE").andExpect(status().isBadRequest());
     }
+
+    @Test
+    void aTitleWinsFromTheShortLinkWithTheSameName() throws Exception {
+        when(films.search("Tenet", null)).thenReturn(List.of(new Film(577922, "Tenet", "Tenet", 2020, null, 9000)));
+        when(shortLinks.findTarget("Tenet")).thenReturn(Optional.of("https://letterboxd.com/film/horrible-bosses-2/"));
+        mvc.perform(get("/api/requests/lookup").param("link", "Tenet").with(SAM))
+                .andExpect(jsonPath("$[0].film.title").value("Tenet"));
+    }
+
+    @Test
+    void aBareCodeStillWorks() throws Exception {
+        when(films.search("dGNE", null)).thenReturn(List.of(new Film(1, "Something dGNE", null, 2000, null, 1)));
+        when(shortLinks.findTarget("dGNE")).thenReturn(Optional.of("https://letterboxd.com/film/heat-1995/"));
+        mvc.perform(get("/api/requests/lookup").param("link", "dGNE").with(SAM))
+                .andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].film.tmdbId").value(949));
+    }
 }

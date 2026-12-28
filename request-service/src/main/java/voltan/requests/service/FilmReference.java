@@ -32,6 +32,10 @@ public sealed interface FilmReference {
     record ShortLink(String code) implements FilmReference {
     }
 
+    /** One short word, such as "Tenet" or "dGNE", which can be a title or the code of a short link. */
+    record TitleOrCode(String text) implements FilmReference {
+    }
+
     record Title(String text) implements FilmReference {
     }
 
@@ -60,6 +64,6 @@ public sealed interface FilmReference {
         if (BARE_SLUG.matcher(text).matches()) {
             return new Page(text);
         }
-        return BARE_CODE.matcher(text).matches() ? new ShortLink(text) : new Title(text);
+        return BARE_CODE.matcher(text).matches() ? new TitleOrCode(text) : new Title(text);
     }
 }

@@ -11,6 +11,7 @@ import voltan.requests.service.FilmReference.Page;
 import voltan.requests.service.FilmReference.Search;
 import voltan.requests.service.FilmReference.ShortLink;
 import voltan.requests.service.FilmReference.Title;
+import voltan.requests.service.FilmReference.TitleOrCode;
 
 class FilmReferenceTest {
 
@@ -27,9 +28,15 @@ class FilmReferenceTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"https://boxd.it/dGNE, dGNE", "boxd.it/2aHi/, 2aHi", "dGNE, dGNE"})
+    @CsvSource({"https://boxd.it/dGNE, dGNE", "boxd.it/2aHi/, 2aHi"})
     void readsShortLinksWithoutChangingTheirCase(String input, String code) {
         assertThat(FilmReference.parse(input)).isEqualTo(new ShortLink(code));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"dGNE", "Tenet", "Up"})
+    void aShortWordCanBeEither(String input) {
+        assertThat(FilmReference.parse(input)).isEqualTo(new TitleOrCode(input));
     }
 
     @Test
