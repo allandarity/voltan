@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import voltan.common.data.ConcurrentChangeException;
 import voltan.common.film.Film;
-import voltan.watchlist.dto.ImportResponse;
+import voltan.watchlist.dto.WatchlistImportResponse;
 import voltan.watchlist.entity.Watchlist;
 import voltan.watchlist.entity.WatchlistItem;
 import voltan.watchlist.parser.ListedFilm;
@@ -37,7 +37,7 @@ public class WatchlistImportService {
         this.transaction = transaction;
     }
 
-    public ImportResponse importFile(String ownerId, byte[] file) {
+    public WatchlistImportResponse importFile(String ownerId, byte[] file) {
         List<ListedFilm> export = parser.parse(file);
         // Looking films up can take a while, so it happens before the transaction, which then reads the items afresh
         var identified = identification.identify(unmatchedAmong(export, itemsByUri(ownerId)));
@@ -45,8 +45,8 @@ public class WatchlistImportService {
                 () -> transaction.execute(status -> replaceItems(ownerId, export, identified)));
     }
 
-    private ImportResponse replaceItems(String ownerId, List<ListedFilm> export,
-                                        FilmIdentificationService.Identified identified) {
+    private WatchlistImportResponse replaceItems(String ownerId, List<ListedFilm> export,
+                                                 FilmIdentificationService.Identified identified) {
         watchlists.save(watchlists.findById(ownerId).orElseGet(() -> Watchlist.startedBy(ownerId)));
         Map<String, WatchlistItem> removed = itemsByUri(ownerId);
         int before = removed.size();
@@ -70,7 +70,8 @@ public class WatchlistImportService {
         items.deleteAll(removed.values());
         items.saveAll(changed);
         int kept = before - removed.size();
-        return new ImportResponse(export.size(), export.size() - kept, removed.size(), unmatched, identified.failures());
+        return new WatchlistImportResponse(export.size(), export.size() - kept, removed.size(), unmatched,
+                identified.failures());
     }
 
     private static List<ListedFilm> unmatchedAmong(List<ListedFilm> export, Map<String, WatchlistItem> existing) {

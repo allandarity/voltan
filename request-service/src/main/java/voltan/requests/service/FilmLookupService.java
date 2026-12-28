@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 import voltan.common.film.Film;
 import voltan.common.film.FilmClient;
 import voltan.requests.client.LetterboxdShortLinkClient;
-import voltan.requests.dto.CandidateResponse;
+import voltan.requests.dto.FilmCandidateResponse;
 import voltan.requests.dto.RequestStatus;
 import voltan.requests.entity.FilmRequest;
 import voltan.requests.repository.FilmRequestRepository;
@@ -36,14 +36,14 @@ public class FilmLookupService {
     }
 
     /** @throws UnrecognisedLinkException for a link to anything but a film on Letterboxd */
-    public List<CandidateResponse> lookUp(String input) {
+    public List<FilmCandidateResponse> lookUp(String input) {
         List<Film> found = find(FilmReference.parse(input));
         Set<Integer> ids = found.stream().map(Film::tmdbId).collect(Collectors.toSet());
         Set<Integer> held = holdings.heldAmong(ids);
         Map<Integer, FilmRequest> requested = requests.findAllById(ids).stream()
                 .collect(Collectors.toMap(FilmRequest::tmdbId, Function.identity()));
         return found.stream()
-                .map(film -> new CandidateResponse(RequestMapper.toResponse(film),
+                .map(film -> new FilmCandidateResponse(RequestMapper.toSummary(film),
                         statusOf(film, requested.get(film.tmdbId()), held)))
                 .toList();
     }

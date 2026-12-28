@@ -32,7 +32,7 @@ paths:
           description: The last successful sync
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/SyncResponse' }
+              schema: { $ref: '#/components/schemas/LibraryStatusResponse' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/Problem' }
   /api/library/availability:
@@ -64,7 +64,7 @@ paths:
           description: The finished sync
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/SyncResponse' }
+              schema: { $ref: '#/components/schemas/LibrarySyncResponse' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '502': { $ref: '#/components/responses/Problem' }
@@ -92,8 +92,17 @@ components:
           nullable: true
           description: Null when the media server has not identified the film, so nothing can be matched to it
         imdbId: { type: string, nullable: true }
-    SyncResponse:
+    LibraryStatusResponse:
       type: object
+      description: What the library was filled with, and when
+      required: [source, movieCount, finishedAt]
+      properties:
+        source: { type: string, description: 'Which server was read, or "sample" when none is configured' }
+        movieCount: { type: integer }
+        finishedAt: { type: string, format: date-time }
+    LibrarySyncResponse:
+      type: object
+      description: What the sync that just finished has read
       required: [source, movieCount, finishedAt]
       properties:
         source: { type: string, description: 'Which server was read, or "sample" when none is configured' }

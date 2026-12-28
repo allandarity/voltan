@@ -87,7 +87,16 @@ export interface components {
             tmdbId: number | null;
             imdbId: string | null;
         };
-        SyncResponse: {
+        /** @description What the library was filled with, and when */
+        LibraryStatusResponse: {
+            /** @description Which server was read, or "sample" when none is configured */
+            source: string;
+            movieCount: number;
+            /** Format: date-time */
+            finishedAt: string;
+        };
+        /** @description What the sync that just finished has read */
+        LibrarySyncResponse: {
             /** @description Which server was read, or "sample" when none is configured */
             source: string;
             movieCount: number;
@@ -176,7 +185,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SyncResponse"];
+                    "application/json": components["schemas"]["LibraryStatusResponse"];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -224,7 +233,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SyncResponse"];
+                    "application/json": components["schemas"]["LibrarySyncResponse"];
                 };
             };
             401: components["responses"]["Unauthorized"];

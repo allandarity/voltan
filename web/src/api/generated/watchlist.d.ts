@@ -85,10 +85,10 @@ export interface components {
          */
         Availability: "AVAILABLE" | "MISSING" | "UNMATCHED" | "UNKNOWN";
         WatchlistEntryResponse: {
-            film: components["schemas"]["WatchlistFilmResponse"];
+            film: components["schemas"]["WatchlistFilm"];
             availability: components["schemas"]["Availability"];
         };
-        WatchlistFilmResponse: {
+        WatchlistFilm: {
             /** Format: uuid */
             id: string;
             letterboxdUri: string;
@@ -99,7 +99,7 @@ export interface components {
             tmdbId: number | null;
             posterPath: string | null;
         };
-        ImportResponse: {
+        WatchlistImportResponse: {
             films: number;
             added: number;
             removed: number;
@@ -196,7 +196,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ImportResponse"];
+                    "application/json": components["schemas"]["WatchlistImportResponse"];
                 };
             };
             400: components["responses"]["Problem"];

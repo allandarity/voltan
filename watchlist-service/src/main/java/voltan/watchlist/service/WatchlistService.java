@@ -47,7 +47,8 @@ public class WatchlistService {
         List<WatchlistItem> watchlist = items.findNewestFirst(ownerId);
         Set<Integer> held = heldAmong(watchlist);
         return watchlist.stream()
-                .map(item -> new WatchlistEntryResponse(WatchlistMapper.toResponse(item), availabilityOf(item, held)))
+                .map(item -> new WatchlistEntryResponse(
+                        WatchlistMapper.toWatchlistFilm(item), availabilityOf(item, held)))
                 .toList();
     }
 

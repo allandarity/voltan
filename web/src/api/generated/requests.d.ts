@@ -49,7 +49,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Stop asking for a film. The request goes when nobody is left */
+        /**
+         * Stop asking for a film. The request goes when nobody is left
+         * @description Not possible once it is declined, because asking again would then undo that.
+         */
         delete: operations["withdrawRequest"];
         options?: never;
         head?: never;
@@ -86,14 +89,14 @@ export interface components {
         RequestOutcome: "REQUESTED" | "JOINED" | "ALREADY_AVAILABLE";
         /** @enum {string} */
         Verdict: "APPROVE" | "DECLINE";
-        RequestedFilmResponse: {
+        FilmSummary: {
             tmdbId: number;
             title: string;
             year: number | null;
             posterPath: string | null;
         };
         FilmRequestResponse: {
-            film: components["schemas"]["RequestedFilmResponse"];
+            film: components["schemas"]["FilmSummary"];
             status: components["schemas"]["RequestStatus"];
             /** Format: date-time */
             requestedAt: string;
@@ -103,15 +106,15 @@ export interface components {
             /** @description Names, only for admins. Null for everyone else */
             supporters: string[] | null;
         };
-        CandidateResponse: {
-            film: components["schemas"]["RequestedFilmResponse"];
+        FilmCandidateResponse: {
+            film: components["schemas"]["FilmSummary"];
             /** @description Null when the film can be requested */
             status: components["schemas"]["RequestStatus"] | null;
         };
         NewRequest: {
             tmdbId: number;
         };
-        NewRequestResponse: {
+        RequestOutcomeResponse: {
             outcome: components["schemas"]["RequestOutcome"];
         };
         DecisionRequest: {
@@ -199,7 +202,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NewRequestResponse"];
+                    "application/json": components["schemas"]["RequestOutcomeResponse"];
                 };
             };
             400: components["responses"]["Problem"];
@@ -226,7 +229,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CandidateResponse"][];
+                    "application/json": components["schemas"]["FilmCandidateResponse"][];
                 };
             };
             400: components["responses"]["Problem"];

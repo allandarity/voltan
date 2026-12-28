@@ -43,7 +43,7 @@ import voltan.common.library.LibraryClient;
 import voltan.common.library.LibraryUnavailableException;
 import voltan.common.security.CurrentUser;
 import voltan.requests.client.LetterboxdShortLinkClient;
-import voltan.requests.dto.NewRequestResponse;
+import voltan.requests.dto.RequestOutcomeResponse;
 import voltan.requests.repository.FilmRequestRepository;
 import voltan.requests.service.RequestService;
 
@@ -133,8 +133,9 @@ class RequestApiTest {
 
     @Test
     void askingAtTheSameMomentLosesNobody() throws Exception {
-        List<Callable<NewRequestResponse>> people = IntStream.range(0, 4)
-                .<Callable<NewRequestResponse>>mapToObj(n -> () -> requestService.requestFilm(new CurrentUser("p" + n, "P" + n, false), HEAT))
+        List<Callable<RequestOutcomeResponse>> people = IntStream.range(0, 4)
+                .<Callable<RequestOutcomeResponse>>mapToObj(n -> () -> requestService.requestFilm(
+                        new CurrentUser("p" + n, "P" + n, false), HEAT))
                 .toList();
         try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
             for (var outcome : executor.invokeAll(people)) {

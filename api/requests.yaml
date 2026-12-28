@@ -36,7 +36,7 @@ paths:
           description: What happened
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/NewRequestResponse' }
+              schema: { $ref: '#/components/schemas/RequestOutcomeResponse' }
         '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '409': { $ref: '#/components/responses/Problem' }
@@ -59,7 +59,7 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/CandidateResponse' }
+                items: { $ref: '#/components/schemas/FilmCandidateResponse' }
         '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '502': { $ref: '#/components/responses/Problem' }
@@ -124,7 +124,7 @@ components:
     Verdict:
       type: string
       enum: [APPROVE, DECLINE]
-    RequestedFilmResponse:
+    FilmSummary:
       type: object
       required: [tmdbId, title, year, posterPath]
       properties:
@@ -136,7 +136,7 @@ components:
       type: object
       required: [film, status, requestedAt, mine, supporterCount, supporters]
       properties:
-        film: { $ref: '#/components/schemas/RequestedFilmResponse' }
+        film: { $ref: '#/components/schemas/FilmSummary' }
         status: { $ref: '#/components/schemas/RequestStatus' }
         requestedAt: { type: string, format: date-time }
         mine: { type: boolean, description: Whether you are one of the people asking }
@@ -146,11 +146,11 @@ components:
           nullable: true
           description: Names, only for admins. Null for everyone else
           items: { type: string }
-    CandidateResponse:
+    FilmCandidateResponse:
       type: object
       required: [film, status]
       properties:
-        film: { $ref: '#/components/schemas/RequestedFilmResponse' }
+        film: { $ref: '#/components/schemas/FilmSummary' }
         status:
           nullable: true
           description: Null when the film can be requested
@@ -161,7 +161,7 @@ components:
       required: [tmdbId]
       properties:
         tmdbId: { type: integer, minimum: 1 }
-    NewRequestResponse:
+    RequestOutcomeResponse:
       type: object
       required: [outcome]
       properties:

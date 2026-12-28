@@ -6,8 +6,8 @@ import java.util.Set;
 import voltan.common.film.Film;
 import voltan.common.security.CurrentUser;
 import voltan.requests.dto.FilmRequestResponse;
+import voltan.requests.dto.FilmSummary;
 import voltan.requests.dto.RequestStatus;
-import voltan.requests.dto.RequestedFilmResponse;
 import voltan.requests.entity.FilmRequest;
 import voltan.requests.entity.Supporter;
 
@@ -20,13 +20,13 @@ final class RequestMapper {
         List<Supporter> supporters = request.supporters().stream()
                 .sorted(Comparator.comparing(Supporter::requestedAt)).toList();
         List<String> names = viewer.admin() ? supporters.stream().map(Supporter::name).toList() : null;
-        var film = new RequestedFilmResponse(request.tmdbId(), request.title(), request.year(), request.posterPath());
+        var film = new FilmSummary(request.tmdbId(), request.title(), request.year(), request.posterPath());
         return new FilmRequestResponse(film, statusOf(request, held), supporters.getFirst().requestedAt(),
                 request.isSupportedBy(viewer.id()), supporters.size(), names);
     }
 
-    static RequestedFilmResponse toResponse(Film film) {
-        return new RequestedFilmResponse(film.tmdbId(), film.title(), film.year(), film.posterPath());
+    static FilmSummary toSummary(Film film) {
+        return new FilmSummary(film.tmdbId(), film.title(), film.year(), film.posterPath());
     }
 
     /** The admin's decision, until the film is actually there. */

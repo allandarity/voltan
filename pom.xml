@@ -79,7 +79,7 @@
               <useTags>true</useTags>
               <!-- Without it, bad input is answered with a 500 -->
               <useSpringBuiltInValidation>true</useSpringBuiltInValidation>
-              <useResponseEntity>false</useResponseEntity>
+              <useResponseEntity>true</useResponseEntity>
               <requestMappingMode>none</requestMappingMode>
               <openApiNullable>false</openApiNullable>
               <documentationProvider>none</documentationProvider>

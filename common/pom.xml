@@ -35,6 +35,10 @@
               <library>spring-http-interface</library>
               <apiPackage>voltan.common.library.api</apiPackage>
               <modelPackage>voltan.common.library.dto</modelPackage>
+              <configOptions>
+                <!-- Only controllers need it. A failed call is an exception here -->
+                <useResponseEntity>false</useResponseEntity>
+              </configOptions>
             </configuration>
           </execution>
         </executions>

@@ -3,8 +3,9 @@ package voltan.library.service;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import voltan.library.dto.AvailabilityResponse;
+import voltan.library.dto.LibraryStatusResponse;
 import voltan.library.dto.MovieResponse;
-import voltan.library.dto.SyncResponse;
+import voltan.library.entity.LibrarySync;
 import voltan.library.entity.Movie;
 import voltan.library.repository.LibrarySyncRepository;
 import voltan.library.repository.MovieRepository;
@@ -26,12 +27,16 @@ public class LibraryService {
     }
 
     /** @throws NeverSyncedException until the first sync has finished */
-    public SyncResponse getStatus() {
-        return syncs.findLatest().map(LibrarySyncService::toResponse).orElseThrow(NeverSyncedException::new);
+    public LibraryStatusResponse getStatus() {
+        return syncs.findLatest().map(LibraryService::toResponse).orElseThrow(NeverSyncedException::new);
     }
 
     public AvailabilityResponse checkAvailability(List<Integer> tmdbIds) {
         return new AvailabilityResponse(movies.findTmdbIdsIn(tmdbIds.toArray(Integer[]::new)));
+    }
+
+    private static LibraryStatusResponse toResponse(LibrarySync lastSync) {
+        return new LibraryStatusResponse(lastSync.source(), lastSync.movieCount(), lastSync.finishedAt());
     }
 
     private static MovieResponse toResponse(Movie movie) {

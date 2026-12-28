@@ -83,6 +83,9 @@ Every API starts as an OpenAPI contract in `api/`. The build generates from it:
 - the client that `watchlist-service` and `request-service` use to ask `library-service`
 - the frontend's types, with `make api-types`, which are committed
 
+Only what an endpoint answers with is called a `…Response`, named after what it holds, and no two endpoints share one
+because their fields happen to match. What is inside a response has a plain name, like `FilmSummary`.
+
 So to change an API, change its contract first. The code then stops compiling wherever it no longer fits.
 
 ### Inside the services
@@ -92,7 +95,7 @@ reaches the wrong way, when a controller does not implement its contract, or whe
 
 | Package | Holds |
 |---|---|
-| `controller` | Implements the contract, and turns exceptions into answers |
+| `controller` | Implements the contract, answers with a `ResponseEntity`, and turns exceptions into problem details |
 | `service` | The rules. Takes entities from repositories and returns responses |
 | `repository` | Spring Data interfaces |
 | `entity` | One record per table |

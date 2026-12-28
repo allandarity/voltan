@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import voltan.library.client.MediaServerCatalogue;
 import voltan.library.client.MediaServerClient;
-import voltan.library.dto.SyncResponse;
+import voltan.library.dto.LibrarySyncResponse;
 import voltan.library.entity.LibrarySync;
 import voltan.library.entity.Movie;
 import voltan.library.repository.LibrarySyncRepository;
@@ -39,17 +39,17 @@ public class LibrarySyncService {
     }
 
     /** For an admin, who can see for themselves that most films are really gone. */
-    public SyncResponse sync() {
+    public LibrarySyncResponse sync() {
         return sync(false);
     }
 
     /** Also refuses a catalogue that lost most of its films, until an admin syncs by hand. */
-    public SyncResponse syncUnattended() {
+    public LibrarySyncResponse syncUnattended() {
         return sync(true);
     }
 
     /** One at a time, so a slow scheduled sync cannot overwrite a newer manual one. */
-    private synchronized SyncResponse sync(boolean unattended) {
+    private synchronized LibrarySyncResponse sync(boolean unattended) {
         MediaServerCatalogue catalogue = mediaServer.fetchCatalogue();
         ensureBelievable(catalogue, unattended);
         // The transaction starts after the media server has answered, and nobody sees a half-filled catalogue
@@ -84,7 +84,7 @@ public class LibrarySyncService {
         return syncs.save(new LibrarySync(catalogue.source(), found.size(), Instant.now().truncatedTo(ChronoUnit.MILLIS)));
     }
 
-    static SyncResponse toResponse(LibrarySync sync) {
-        return new SyncResponse(sync.source(), sync.movieCount(), sync.finishedAt());
+    private static LibrarySyncResponse toResponse(LibrarySync sync) {
+        return new LibrarySyncResponse(sync.source(), sync.movieCount(), sync.finishedAt());
     }
 }

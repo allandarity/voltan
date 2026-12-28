@@ -18,13 +18,13 @@ paths:
           description: The signed-in person
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/MeResponse' }
+              schema: { $ref: '#/components/schemas/CurrentUserResponse' }
         '401': { description: Nobody is signed in }
 components:
   securitySchemes:
     session: { type: apiKey, in: cookie, name: VOLTAN_SESSION }
   schemas:
-    MeResponse:
+    CurrentUserResponse:
       type: object
       required: [username, name, admin]
       properties:

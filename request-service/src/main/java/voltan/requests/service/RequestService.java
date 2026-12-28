@@ -13,8 +13,8 @@ import voltan.common.film.Film;
 import voltan.common.film.FilmClient;
 import voltan.common.security.CurrentUser;
 import voltan.requests.dto.FilmRequestResponse;
-import voltan.requests.dto.NewRequestResponse;
 import voltan.requests.dto.RequestOutcome;
+import voltan.requests.dto.RequestOutcomeResponse;
 import voltan.requests.dto.RequestStatus;
 import voltan.requests.dto.Verdict;
 import voltan.requests.entity.Decision;
@@ -49,13 +49,13 @@ public class RequestService {
         return all.stream().map(request -> RequestMapper.toResponse(request, held, viewer)).sorted(QUEUE_ORDER).toList();
     }
 
-    public NewRequestResponse requestFilm(CurrentUser user, int tmdbId) {
+    public RequestOutcomeResponse requestFilm(CurrentUser user, int tmdbId) {
         if (holdings.heldAmong(Set.of(tmdbId)).contains(tmdbId)) {
-            return new NewRequestResponse(RequestOutcome.ALREADY_AVAILABLE);
+            return new RequestOutcomeResponse(RequestOutcome.ALREADY_AVAILABLE);
         }
         for (int attempt = 1; ; attempt++) {
             try {
-                return new NewRequestResponse(requestOrJoin(user, tmdbId));
+                return new RequestOutcomeResponse(requestOrJoin(user, tmdbId));
             } catch (ConcurrentChangeException e) {
                 if (attempt == ATTEMPTS) {
                     throw e;

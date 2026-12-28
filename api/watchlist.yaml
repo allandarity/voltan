@@ -42,7 +42,7 @@ paths:
           description: What changed
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/ImportResponse' }
+              schema: { $ref: '#/components/schemas/WatchlistImportResponse' }
         '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '409': { $ref: '#/components/responses/Problem' }
@@ -110,9 +110,9 @@ components:
       type: object
       required: [film, availability]
       properties:
-        film: { $ref: '#/components/schemas/WatchlistFilmResponse' }
+        film: { $ref: '#/components/schemas/WatchlistFilm' }
         availability: { $ref: '#/components/schemas/Availability' }
-    WatchlistFilmResponse:
+    WatchlistFilm:
       type: object
       required: [id, letterboxdUri, title, year, addedOn, tmdbId, posterPath]
       properties:
@@ -123,7 +123,7 @@ components:
         addedOn: { type: string, format: date, nullable: true }
         tmdbId: { type: integer, nullable: true }
         posterPath: { type: string, nullable: true }
-    ImportResponse:
+    WatchlistImportResponse:
       type: object
       required: [films, added, removed, unmatched, lookupsFailed]
       properties:
