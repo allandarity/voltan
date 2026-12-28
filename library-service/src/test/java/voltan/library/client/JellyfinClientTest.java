@@ -66,4 +66,29 @@ class JellyfinClientTest {
         assertThat(config.mediaServerClient(RestClient.builder(), new JellyfinProperties("http://jellyfin.test", "key")))
                 .isInstanceOf(JellyfinClient.class);
     }
+
+    private static JellyfinClient jellyfinAnswering(String... pages) {
+        var builder = RestClient.builder();
+        var server = MockRestServiceServer.bindTo(builder).build();
+        for (String page : pages) {
+            server.expect(anything()).andRespond(withSuccess(page, MediaType.APPLICATION_JSON));
+        }
+        return new JellyfinClient(builder, new JellyfinProperties("http://jellyfin.test", "key"));
+    }
+
+    @Test
+    void oneBrokenEntryDoesNotStopTheRest() {
+        var jellyfin = jellyfinAnswering("""
+                {"TotalRecordCount": 3, "Items": [{"Id": "a", "Name": "Alien"}, {"Id": "b"}, {"Name": "No ID"}]}""");
+        assertThat(jellyfin.fetchCatalogue().movies()).extracting(Movie::title).containsExactly("Alien");
+    }
+
+    @Test
+    void anAnswerThatStopsHalfwayIsAnOutage() {
+        var jellyfin = jellyfinAnswering("""
+                {"TotalRecordCount": 3, "Items": [{"Id": "a", "Name": "Alien"}]}""", """
+                {"TotalRecordCount": 3, "Items": []}""");
+        assertThatThrownBy(jellyfin::fetchCatalogue).isInstanceOf(MediaServerUnavailableException.class)
+                .hasMessageContaining("1 of 3");
+    }
 }

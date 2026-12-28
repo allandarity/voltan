@@ -26,7 +26,7 @@ class LibrarySyncScheduler {
     @Scheduled(fixedDelayString = "${voltan.library.sync-interval}")
     void run() {
         try {
-            syncService.sync();
+            syncService.syncUnattended();
         } catch (MediaServerUnavailableException | SuspiciousCatalogueException e) {
             log.warn("Library sync skipped, will retry on the next run: {}", e.getMessage());
         }

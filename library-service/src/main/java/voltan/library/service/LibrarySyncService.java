@@ -22,6 +22,9 @@ public class LibrarySyncService {
 
     private static final Logger log = LoggerFactory.getLogger(LibrarySyncService.class);
 
+    /** Losing this many at once, and more than half of them, is not someone tidying up. */
+    private static final int SUSPICIOUS_LOSS = 20;
+
     private final MediaServerClient mediaServer;
     private final MovieRepository movies;
     private final LibrarySyncRepository syncs;
@@ -35,10 +38,20 @@ public class LibrarySyncService {
         this.transaction = transaction;
     }
 
+    /** For an admin, who can see for themselves that most films are really gone. */
+    public SyncResponse sync() {
+        return sync(false);
+    }
+
+    /** Also refuses a catalogue that lost most of its films, until an admin syncs by hand. */
+    public SyncResponse syncUnattended() {
+        return sync(true);
+    }
+
     /** One at a time, so a slow scheduled sync cannot overwrite a newer manual one. */
-    public synchronized SyncResponse sync() {
+    private synchronized SyncResponse sync(boolean unattended) {
         MediaServerCatalogue catalogue = mediaServer.fetchCatalogue();
-        ensureNotSuddenlyEmpty(catalogue);
+        ensureBelievable(catalogue, unattended);
         // The transaction starts after the media server has answered, and nobody sees a half-filled catalogue
         LibrarySync sync = transaction.execute(status -> replaceWith(catalogue));
         log.info("Synced {} movies from {}", sync.movieCount(), sync.source());
@@ -47,13 +60,16 @@ public class LibrarySyncService {
 
     /**
      * An empty answer from a server that had films is usually an unmounted drive or a rescan in progress, not someone
-     * deleting everything.
+     * deleting everything. When the films are on several drives, one of them can go missing.
      */
-    private void ensureNotSuddenlyEmpty(MediaServerCatalogue catalogue) {
-        boolean hadFilms = syncs.findLatest()
-                .filter(last -> last.source().equals(catalogue.source()) && last.movieCount() > 0).isPresent();
-        if (hadFilms && catalogue.movies().isEmpty()) {
-            throw new SuspiciousCatalogueException(catalogue.source());
+    private void ensureBelievable(MediaServerCatalogue catalogue, boolean unattended) {
+        int now = catalogue.movies().size();
+        int before = syncs.findLatest().filter(last -> last.source().equals(catalogue.source()))
+                .map(LibrarySync::movieCount).orElse(0);
+        boolean suddenlyEmpty = now == 0 && before > 0;
+        boolean mostlyGone = before - now >= SUSPICIOUS_LOSS && now < before / 2;
+        if (suddenlyEmpty || unattended && mostlyGone) {
+            throw new SuspiciousCatalogueException(catalogue.source(), before, now);
         }
     }
 

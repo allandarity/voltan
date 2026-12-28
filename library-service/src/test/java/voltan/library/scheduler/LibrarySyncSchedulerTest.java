@@ -14,8 +14,8 @@ class LibrarySyncSchedulerTest {
     @Test
     void anOutageWaitsForTheNextRun() {
         LibrarySyncService service = mock();
-        when(service.sync()).thenThrow(new MediaServerUnavailableException("down", null));
+        when(service.syncUnattended()).thenThrow(new MediaServerUnavailableException("down", null));
         assertThatCode(() -> new LibrarySyncScheduler(service).run()).doesNotThrowAnyException();
-        verify(service).sync();
+        verify(service).syncUnattended();
     }
 }

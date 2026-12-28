@@ -32,11 +32,17 @@ class JellyfinClient implements MediaServerClient {
 
     private List<Movie> fetchMovies() {
         var movies = new ArrayList<Movie>();
+        int read = 0;
         while (true) {
-            Page page = fetchPage(movies.size());
-            page.items().stream().map(Item::toMovie).forEach(movies::add);
-            if (page.items().isEmpty() || movies.size() >= page.total()) {
+            Page page = fetchPage(read);
+            read += page.items().size();
+            page.items().stream().filter(Item::isUsable).map(Item::toMovie).forEach(movies::add);
+            if (read >= page.total()) {
                 return movies;
+            }
+            if (page.items().isEmpty()) {
+                // Taking this for everything would make the rest look deleted
+                throw new RestClientException("it stopped after " + read + " of " + page.total() + " films");
             }
         }
     }
@@ -64,10 +70,15 @@ class JellyfinClient implements MediaServerClient {
     }
 
     record Item(
-            @JsonProperty("Id") String id,
-            @JsonProperty("Name") String name,
+            @JsonProperty("Id") @Nullable String id,
+            @JsonProperty("Name") @Nullable String name,
             @JsonProperty("ProductionYear") @Nullable Integer year,
             @JsonProperty("ProviderIds") @Nullable Map<String, String> providerIds) {
+
+        /** One broken entry should not keep the rest of the library from being updated. */
+        boolean isUsable() {
+            return id != null && !id.isBlank() && name != null && !name.isBlank();
+        }
 
         Movie toMovie() {
             Map<String, String> ids = providerIds == null ? Map.of() : providerIds;
